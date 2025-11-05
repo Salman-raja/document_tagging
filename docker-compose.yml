@@ -1,0 +1,51 @@
+
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333"  # REST API
+      - "6334:6334"  # gRPC API (optional)
+    volumes:
+      - ./qdrant_storage:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    restart: unless-stopped
+    networks:
+      - document_network
+
+  # Optional: Add Postgres if not already in your docker-compose
+  postgres:
+    image: postgres:latest
+    container_name: document_tagging_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: document_tagging
+    ports:
+      - "5433:5432"  # External port 5433, internal port 5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - document_network
+    restart: unless-stopped
+
+
+
+#   # Optional: Redis for Prefect
+#   redis:
+#     image: redis:7-alpine
+#     container_name: redis
+#     ports:
+#       - "6379:6379"
+#     restart: unless-stopped
+#     networks:
+#       - document_network
+
+volumes:
+  postgres_data:
+
+networks:
+  document_network:
+    driver: bridge
